@@ -848,6 +848,9 @@ tell you the names of all the supported modes. They are:
 If /tag/ is specified, it will be used at the end of decryption (when the
 /handle-final-block/ flag is ~t~) to check the authenticity of the data.
 A ~bad-authentication-tag~ error will be signaled if the data is not authentic.
+When using GCM, /tag/ can be truncated, but its length must be 16, 15, 14, 13,
+12, 8 or 4 bytes (as allowed by NIST SP 800-38D), otherwise
+a ~bad-authentication-tag~ error will be signaled.
 If you don't specify it, you will have to call [[produce-tag][produce-tag]] after decryption and
 check that the tags match (e.g. using [[constant-time-equal][constant-time-equal]]).
 

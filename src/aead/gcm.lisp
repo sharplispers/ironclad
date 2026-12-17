@@ -125,7 +125,8 @@
              (tag (if (< (length correct-tag) (length full-tag))
                       (subseq full-tag 0 (length correct-tag))
                       full-tag)))
-        (unless (constant-time-equal tag correct-tag)
+        (unless (and (member (length correct-tag) '(16 15 14 13 12 8 4))
+                     (constant-time-equal tag correct-tag))
           (error 'bad-authentication-tag))))
     (values consumed-bytes produced-bytes)))
 
