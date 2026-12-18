@@ -76,7 +76,7 @@
       (error "decryption failed for ~A on key ~A, input ~A, output ~A"
              cipher-name key output input))))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defun cipher-stream-test-guts (cipher-name mode key input output
                                 &optional extra-args)
   (let* ((out-stream (crypto:make-octet-output-stream))
@@ -129,11 +129,11 @@
               (mismatch buffer keystream))
       (error "getting/setting key stream position failed for ~A on key ~A" cipher-name key))))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defun stream-mode-test/stream (cipher-name hexkey hexinput hexoutput)
   (cipher-stream-test-guts cipher-name :stream hexkey hexinput hexoutput))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defun stream-nonce-mode-test/stream (cipher-name hexkey hexiv hexinput hexoutput)
   (cipher-stream-test-guts cipher-name :stream hexkey hexinput hexoutput
                            (list :initialization-vector hexiv)))
@@ -145,7 +145,7 @@
         (cons :stream-nonce-mode-test 'stream-nonce-mode-test)
         (cons :keystream-test 'keystream-test)))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defparameter *cipher-stream-tests*
   (list (cons :ecb-mode-test 'ignore-test)
         (cons :ecb-tweak-mode-test 'ignore-test)
@@ -234,7 +234,7 @@
     (when (mismatch result expected-digest)
       (error "fill-pointer'd ~A digest of ~S failed" digest-name input))))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defun digest-test/stream (digest-name input expected-digest)
   (let* ((stream (crypto:make-digesting-stream digest-name)))
     (when (plusp (length input))
@@ -288,7 +288,7 @@
         (cons :digest-bit-test 'ignore-test)
         (cons :xof-digest-test 'ignore-test)))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defparameter *digest-stream-tests*
   (list (cons :digest-test 'digest-test/stream)
         (cons :digest-bit-test 'ignore-test)
@@ -320,7 +320,7 @@
                     (error "incremental ~A mac of ~A failed on key ~A, args ~A"
                            mac-name data key args)))))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defun mac-test/stream (mac-name key data expected-digest &rest args)
   (let ((stream (apply #'crypto:make-authenticating-stream mac-name key args)))
     (when (plusp (length data))
@@ -356,7 +356,7 @@
 (defparameter *mac-incremental-tests*
   (list (cons :mac-test 'mac-test/incremental)))
 
-#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp)
+#+(or lispworks sbcl cmucl openmcl allegro abcl ecl clisp miser)
 (defparameter *mac-stream-tests*
   (list (cons :mac-test 'mac-test/stream)))
 

@@ -1,5 +1,11 @@
 -*- mode: outline -*-
 
+* Changes since version 0.61
+
+** new features
+
+Added Gray streams and Windows OS PRNG support for Miser.
+
 * Version 0.61, released 2024-08-20
 
 ** new features

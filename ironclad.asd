@@ -37,7 +37,10 @@
 
 (defsystem "ironclad/core"
   :class ironclad-system
-  :depends-on (#+sbcl "sb-rotate-byte" #+sbcl "sb-posix" "bordeaux-threads")
+  :depends-on ((:feature :sbcl "sb-rotate-byte")
+               (:feature :sbcl "sb-posix")
+               (:feature :miser "miser-gray")
+               "bordeaux-threads")
   :serial t
   :components ((:static-file "LICENSE")
                (:static-file "NEWS")
@@ -84,8 +87,9 @@
                               :components ((:file "prng")
                                            (:file "os-prng")))
                              (:file "math")
-                             #+(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
-                             (:file "octet-stream")
+                             (:file "octet-stream"
+                              :if-feature (:or :lispworks :sbcl :openmcl :cmu :allegro
+                                               :abcl :ecl :clisp :miser))
                              (:module "aead"
                               :serial t
                               :components ((:file "aead")))

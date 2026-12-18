@@ -27,6 +27,9 @@
   #+(and win32 sbcl)
   (sb-win32:crypt-gen-random num-bytes)
 
+  #+(and win32 miser)
+  (miser-sys:os-random-bytes num-bytes)
+
   #+(and os-windows ccl)
   (multiple-value-bind (buff buffp)
       (ccl:make-heap-ivector num-bytes '(unsigned-byte 8))
@@ -54,7 +57,7 @@
     (copy-seq buff))
 
   #-(or unix
-        (and win32 sbcl)
+        (and win32 (or sbcl miser))
         (and os-windows ccl)
         (and os-windows allegro)
         (and mswindows lispworks))
