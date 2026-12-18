@@ -33,7 +33,8 @@
    #+allegro excl:fundamental-binary-input-stream
    #+abcl gray-streams:fundamental-binary-input-stream
    #+(or ecl clisp) gray:fundamental-binary-input-stream
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:fundamental-binary-input-stream
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *binary-output-stream-class*
@@ -45,7 +46,8 @@
    #+allegro excl:fundamental-binary-output-stream
    #+abcl gray-streams:fundamental-binary-output-stream
    #+(or ecl clisp) gray:fundamental-binary-output-stream
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:fundamental-binary-output-stream
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 ;;; FIXME: how to do CMUCL support for this?
@@ -57,8 +59,8 @@
    #+cmu cl:stream-element-type
    #+allegro cl:stream-element-type
    #+abcl cl:stream-element-type
-   #+(or ecl clisp) cl:stream-element-type
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+(or ecl clisp miser) cl:stream-element-type
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *stream-read-byte-function*
@@ -70,7 +72,8 @@
    #+allegro excl:stream-read-byte
    #+abcl gray-streams:stream-read-byte
    #+(or ecl clisp) gray:stream-read-byte
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:stream-read-byte
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *stream-write-byte-function*
@@ -82,7 +85,8 @@
    #+allegro excl:stream-write-byte
    #+abcl gray-streams:stream-write-byte
    #+(or ecl clisp) gray:stream-write-byte
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:stream-write-byte
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *stream-read-sequence-function*
@@ -94,7 +98,8 @@
    #+allegro excl:stream-read-sequence
    #+abcl gray-streams:stream-read-sequence
    #+(or ecl clisp) gray:stream-read-sequence
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:stream-read-sequence
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *stream-write-sequence-function*
@@ -106,7 +111,8 @@
    #+allegro excl:stream-write-sequence
    #+abcl gray-streams:stream-write-sequence
    #+(or ecl clisp) gray:stream-write-sequence
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:stream-write-sequence
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *stream-finish-output-function*
@@ -118,7 +124,8 @@
    #+allegro excl:stream-finish-output
    #+abcl gray-streams:stream-finish-output
    #+(or ecl clisp) gray:stream-finish-output
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:stream-finish-output
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *stream-force-output-function*
@@ -130,7 +137,8 @@
    #+allegro excl:stream-force-output
    #+abcl gray-streams:stream-force-output
    #+(or ecl clisp) gray:stream-force-output
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:stream-force-output
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 
 (defvar *stream-clear-output-function*
@@ -142,7 +150,8 @@
    #+allegro excl:stream-clear-output
    #+abcl gray-streams:stream-clear-output
    #+(or ecl clisp) gray:stream-clear-output
-   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp)
+   #+miser miser-gray:stream-clear-output
+   #-(or lispworks sbcl openmcl cmu allegro abcl ecl clisp miser)
    (error 'ironclad-error :format-control "octet streams not supported in this implementation")))
 )
 
@@ -159,8 +168,8 @@
   '(unsigned-byte 8))
 
 (defmacro define-stream-read-sequence (specializer type &body body)
-  #+sbcl
-  `(defmethod sb-gray:stream-read-sequence ((stream ,specializer) seq &optional (start 0) end)
+  #+(or sbcl miser)
+  `(defmethod #.*stream-read-sequence-function* ((stream ,specializer) seq &optional (start 0) end)
      (typecase seq
        (,type
         (let ((end (or end (length seq))))
@@ -223,8 +232,8 @@
         (call-next-method)))))
 
 (defmacro define-stream-write-sequence (specializer type &body body)
-  #+sbcl
-  `(defmethod sb-gray:stream-write-sequence ((stream ,specializer) seq &optional (start 0) end)
+  #+(or sbcl miser)
+  `(defmethod #.*stream-write-sequence-function* ((stream ,specializer) seq &optional (start 0) end)
      (typecase seq
        (,type
         (let ((end (or end (length seq))))

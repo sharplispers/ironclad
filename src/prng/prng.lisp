@@ -72,6 +72,11 @@ replacement for COMMON-LISP:RANDOM."
             (assert (>= (read-sequence seq seed-file) num-bytes))
             seq))
   #+(and win32 sbcl)(sb-win32:crypt-gen-random num-bytes)
+  #+(and win32 miser)
+  (progn
+    (unless (member source '(:random :urandom))
+      (error 'ironclad-error :format-control "Source must be either :random or :urandom"))
+    (miser-sys:os-random-bytes num-bytes))
   #+(and os-windows ccl) (multiple-value-bind (buff buffp)
                              (ccl:make-heap-ivector num-bytes '(unsigned-byte 8))
                            (when (= (ccl:external-call "SystemFunction036" :address buffp :unsigned-long num-bytes :boolean) 0)
@@ -87,7 +92,13 @@ replacement for COMMON-LISP:RANDOM."
   #+(and mswindows lispworks)(let ((buff (sys:in-static-area (make-array num-bytes :element-type '(unsigned-byte 8)))))
                                 (unless (fli:with-dynamic-lisp-array-pointer (buff buff) (rtl-gen-random buff num-bytes)) (error 'ironclad-error :format-control "RtlGenRandom failed"))
                                 (copy-seq buff))
-  #-(or unix (and win32 sbcl) (and os-windows ccl) (and os-windows allegro) (and mswindows lispworks))(error 'ironclad-error :format-control "OS-RANDOM-SEED is not supported on your platform."))
+  #-(or unix
+        (and win32 (or sbcl miser))
+        (and os-windows ccl)
+        (and os-windows allegro)
+        (and mswindows lispworks))
+  (error 'ironclad-error
+         :format-control "OS-RANDOM-SEED is not supported on your platform."))
 
 (defun read-seed (path &optional (prng *prng*))
   "Reseed PRNG from PATH.  If PATH doesn't
